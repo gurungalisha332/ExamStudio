@@ -1,0 +1,50 @@
+[
+    {
+        "id": "sql-01",
+        "module": "SQL Part 1 - PwC Chinook",
+        "question": "How many rows are in the invoice table?",
+        "answer": 412,
+        "sql": "SELECT COUNT(*) FROM Invoice;",
+        "source": "PWC SQL.docx"
+    },
+    {
+        "id": "sql-02",
+        "module": "SQL Part 1 - PwC Chinook",
+        "question": "How many invoices have totals greater than $20?",
+        "answer": 4,
+        "sql": "SELECT COUNT(*) FROM Invoice WHERE Total > 20;",
+        "source": "PWC SQL.docx"
+    },
+    {
+        "id": "sql-03",
+        "module": "SQL Part 1 - PwC Chinook",
+        "question": "How many invoices have totals greater than $10 and less than $20?",
+        "answer": 60,
+        "sql": "SELECT COUNT(*) FROM Invoice WHERE Total > 10 AND Total < 20;",
+        "source": "PWC SQL.docx"
+    },
+    {
+        "id": "sql-04",
+        "module": "SQL Part 1 - PwC Chinook",
+        "question": "How many invoices have a billing country that starts with C?",
+        "answer": 77,
+        "sql": "SELECT COUNT(*) FROM Invoice WHERE BillingCountry LIKE 'C%';",
+        "source": "PWC SQL.docx"
+    },
+    {
+        "id": "sql-05",
+        "module": "SQL Part 1 - PwC Chinook",
+        "question": "How many customers list their company?",
+        "answer": 10,
+        "sql": "SELECT COUNT(*) FROM Customer WHERE Company IS NOT NULL;",
+        "source": "PWC SQL.docx"
+    },
+    {
+        "id": "sql-06",
+        "module": "SQL Part 1 - PwC Chinook",
+        "question": "How many distinct prices are there?",
+        "answer": 2,
+        "sql": "SELECT COUNT(DISTINCT UnitPrice) FROM InvoiceLine;",
+        "source": "PWC SQL.docx"
+    }
+]

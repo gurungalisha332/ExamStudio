@@ -1,0 +1,144 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExamStudio</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>ExamStudio</h1>
+        <p>Data Analytics in Accounting</p>
+    </header>
+
+    <main>
+        <section class="hero">
+            <h2>Prepare for your exam with confidence.</h2>
+            <p>Practise your accounting and data analytics skills.</p>
+        </section>
+
+        <section class="modules">
+
+            <article class="card">
+                <h2>📊 Excel Practice</h2>
+                <p>Explore four Excel course modules.</p>
+                <button onclick="startPractice('Excel Practice')">
+                    Start practice
+                </button>
+            </article>
+
+            <article class="card">
+                <h2>🗄️ SQL Practice</h2>
+                <p>Explore two SQL course modules.</p>
+                <button onclick="startPractice('SQL Practice')">
+                    Start practice
+                </button>
+            </article>
+
+            <article class="card">
+                <h2>📝 Mock Exams</h2>
+                <p>Test your exam readiness.</p>
+                <button onclick="startPractice('Mock Exams')">
+                    Start practice
+                </button>
+            </article>
+
+            <article class="card">
+                <h2>🛡️ Audit Your Answer</h2>
+                <p>Understand and investigate analytical mistakes.</p>
+                <button onclick="window.location.href='audit.html'">
+                    Start practice
+                </button>
+            </article>
+
+        </section>
+
+        <p id="message" aria-live="polite"></p>
+
+ class="practice-area" hidden>
+
+    <p class="module-label">SQL Part 1 | PwC Chinook</p>
+
+    <h2>Question 1</h2>
+    
+<section id="practice-area" class="practice-area" hidden>
+
+    <p id="module-name" class="module-label">
+        SQL Part 1 | PwC Chinook
+    </p>
+
+    <p id="question-counter"></p>
+
+    <progress id="question-progress"
+              value="0"
+              max="6">
+    </progress>
+
+    <div id="question-navigation"></div>
+
+    <h2 id="question-title">Question 1</h2>
+
+    <p id="question-text"></p>
+
+    <p class="dataset">
+        Dataset: Chinook_Sqlite.sqlite
+    </p>
+
+    <form id="answer-form">
+
+        <label for="student-answer">
+            Enter your numerical answer:
+        </label>
+
+        <input
+            type="number"
+            id="student-answer"
+            placeholder="Enter your answer"
+            min="0"
+            step="1"
+            required
+        >
+
+        <button type="submit">
+            Audit my answer
+        </button>
+
+    </form>
+
+    <div id="feedback" aria-live="polite"></div>
+
+    <div class="navigation-buttons">
+
+        <button id="previous-button" type="button">
+            Previous question
+        </button>
+
+        <button id="next-button" type="button">
+            Next question
+        </button>
+
+    </div>
+
+    <button class="secondary-button"
+            onclick="closePractice()">
+        Back to homepage
+    </button>
+
+</section>
+
+
+
+    </main>
+
+    <footer>
+        <p>ExamStudio | Data Analytics in Accounting</p>
+    </footer>
+
+    <script src="script.js"></script>
+
+</body>
+</html>

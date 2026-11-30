@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Audit Your Answer 2.0 | ExamStudio</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .audit-grid { display:grid; gap:18px; }
+    .audit-grid .card { min-width:0; }
+    .audit-grid select, .audit-grid textarea { width:100%; padding:12px; background:#0f172a; color:white; border:1px solid #64748b; border-radius:8px; font-size:16px; }
+    .audit-grid textarea { min-height:130px; font-family:Consolas,monospace; resize:vertical; }
+    .audit-grid input[type=file] { max-width:100%; }
+    .audit-grid table { border-collapse:collapse; width:100%; margin-top:14px; }
+    .audit-grid th, .audit-grid td { border-bottom:1px solid #475569; text-align:left; padding:10px 6px; overflow-wrap:anywhere; }
+    .audit-grid .pass { color:#86efac; } .audit-grid .fail { color:#fde68a; }
+    .audit-grid .muted { color:#cbd5e1; font-size:14px; line-height:1.55; }
+    .audit-grid pre { white-space:pre-wrap; overflow-wrap:anywhere; background:#0f172a; padding:12px; border-radius:8px; }
+    .audit-grid .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:15px; }
+    .audit-grid a { color:#93c5fd; }
+  </style>
+  <script src="audit.js" defer></script>
+</head>
+<body>
+  <header><h1>ExamStudio</h1><p>Audit Your Answer 2.0 | SQL logic laboratory</p></header>
+  <main class="audit-grid">
+    <a href="index.html">&larr; Back to homepage</a>
+    <section class="card">
+      <h2>1. Load your course database</h2>
+      <p>Choose the original Chinook_Sqlite.sqlite from the PwC SQL assignment. The module reads it into browser memory; it does not upload or overwrite the file.</p>
+      <label for="db-file">SQLite database file</label>
+      <input id="db-file" type="file" accept=".sqlite,.sqlite3,.db">
+      <p id="file-status" class="muted" aria-live="polite">No database selected.</p>
+    </section>
+    <section class="card">
+      <h2>2. Write your SQL query</h2>
+      <label for="task">Course question</label>
+      <select id="task">
+        <option value="sql-03">Invoices strictly between $10 and $20</option>
+        <option value="sql-02">Invoices greater than $20</option>
+      </select>
+      <h3 id="prompt"></h3>
+      <p class="muted">Relevant table: Invoice (InvoiceId, Total). Return one row containing one numerical count. Use a single SELECT statement (a WITH clause is also allowed).</p>
+      <form id="audit-form">
+        <label for="query">Your SQL</label>
+        <textarea id="query" spellcheck="false" required></textarea>
+        <div class="actions">
+          <button id="run" type="submit" disabled>Run SQL audit</button>
+          <button id="example" type="button" class="secondary-button" style="margin-top:0">Try a flawed example</button>
+        </div>
+      </form>
+      <p id="status" aria-live="polite"></p>
+    </section>
+    <section class="card" id="results" hidden>
+      <h2>3. Audit results</h2>
+      <p id="verdict" role="status"></p>
+      <table>
+        <thead><tr><th scope="col">Dataset</th><th scope="col">Your count</th><th scope="col">Expected</th><th scope="col">Result</th></tr></thead>
+        <tbody id="result-rows"></tbody>
+      </table>
+      <p id="diagnosis"></p>
+      <details><summary>Inspect the controlled changes and reference solution</summary>
+        <p>Each test uses a fresh in-memory copy of the course database. Only the Total field for invoices 1–5 is replaced:</p>
+        <table><thead><tr><th>InvoiceId</th><th>Test A ($)</th><th>Test B ($)</th></tr></thead><tbody>
+          <tr><td>1</td><td>9.99</td><td>10.00</td></tr><tr><td>2</td><td>10.00</td><td>20.00</td></tr><tr><td>3</td><td>15.00</td><td>12.00</td></tr><tr><td>4</td><td>20.00</td><td>13.00</td></tr><tr><td>5</td><td>20.01</td><td>14.00</td></tr>
+        </tbody></table>
+        <p class="muted">These artificial totals isolate filter logic. They are not actual transactions and are not intended for reconciling invoice totals to invoice lines.</p>
+        <pre id="reference"></pre>
+      </details>
+    </section>
+    <section class="card"><h2>What does a pass mean?</h2><p>Passing all three datasets provides evidence of correct logic for these tests, not proof for every possible dataset. This module is for learning, not a secure examination or a general SQL sandbox.</p></section>
+  </main>
+  <footer>ExamStudio | Data Analytics in Accounting</footer>
+</body>
+</html>
