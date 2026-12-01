@@ -1,0 +1,35 @@
+# Python temporary files
+__pycache__/
+*.pyc
+.venv/
+
+# Original course datasets
+*.sqlite
+*.sqlite3
+*.db
+*.csv
+*.xlsx
+*.xlsm
+*.xls
+
+# Original documents and archives
+*.docx
+*.pptx
+*.pdf
+*.zip
+
+# Personal information and credentials
+.env
+.env.*
+*.pem
+*.key
+
+# Screenshots and photographs
+*.jpg
+*.jpeg
+*.png
+
+# Editor and system files
+.vscode/
+Thumbs.db
+.DS_Store
