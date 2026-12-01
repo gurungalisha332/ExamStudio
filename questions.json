@@ -46,5 +46,104 @@
         "answer": 2,
         "sql": "SELECT COUNT(DISTINCT UnitPrice) FROM InvoiceLine;",
         "source": "PWC SQL.docx"
+    },
+    {
+        "id": "movies-02",
+        "module": "SQL Part 1 - CS50 Movies",
+        "dataset": "movies.db",
+        "question": "Determine the birth year of Johnny Depp.",
+        "answer": 1963,
+        "sql": "SELECT birth FROM people WHERE name = 'Johnny Depp';",
+        "source": "CS50 Movies/requierements.txt"
+    },
+    {
+        "id": "movies-04",
+        "module": "SQL Part 1 - CS50 Movies",
+        "dataset": "movies.db",
+        "question": "How many movies have an IMDb rating greater than 9.0?",
+        "answer": 1297,
+        "sql": "SELECT COUNT(DISTINCT movie_id) FROM ratings WHERE rating > 9.0;",
+        "source": "CS50 Movies/requierements.txt"
+    },
+    {
+        "id": "movies-06",
+        "module": "SQL Part 1 - CS50 Movies",
+        "dataset": "movies.db",
+        "question": "What is the average rating of movies released in 2013? Round to 2 decimal places.",
+        "answer": 6.23,
+        "sql": "SELECT ROUND(AVG(rating), 2) FROM movies JOIN ratings ON movies.id = ratings.movie_id WHERE year = 2013;",
+        "source": "CS50 Movies/requierements.txt"
+    },
+    {
+        "id": "songs-05",
+        "module": "SQL Part 1 - CS50 Songs",
+        "dataset": "songs.db",
+        "question": "What is the average tempo of all songs? Round to 2 decimal places.",
+        "answer": 119.9,
+        "sql": "SELECT ROUND(AVG(tempo), 2) FROM songs;",
+        "source": "CS50 Songs/requierements.txt"
+    },
+    {
+        "id": "songs-07",
+        "module": "SQL Part 1 - CS50 Songs",
+        "dataset": "songs.db",
+        "question": "What is the average energy of songs by Post Malone? Round to 2 decimal places.",
+        "answer": 0.61,
+        "sql": "SELECT ROUND(AVG(energy), 2) FROM songs JOIN artists ON songs.artist_id = artists.id WHERE artists.name = 'Post Malone';",
+        "source": "CS50 Songs/requierements.txt"
+    },
+    {
+        "id": "pcard-t4-05",
+        "module": "SQL Part 2 - Purchasing Cards",
+        "dataset": "pcards.db",
+        "question": "How many P-card transactions are in the database?",
+        "answer": 489178,
+        "sql": "SELECT COUNT(*) AS TotalTrans FROM pcards;",
+        "source": "Analytics_mindset_case_studies_PCard.docx | Task 4, question 5"
+    },
+    {
+        "id": "pcard-t4-06",
+        "module": "SQL Part 2 - Purchasing Cards",
+        "dataset": "pcards.db",
+        "question": "How many P-card transactions in the database have amounts greater than or equal to $5,000?",
+        "answer": 1187,
+        "sql": "SELECT COUNT(*) AS TotalTransGT5k FROM pcards WHERE Amount >= 5000;",
+        "source": "Analytics_mindset_case_studies_PCard.docx | Task 4, question 6"
+    },
+    {
+        "id": "pcard-t4-07",
+        "module": "SQL Part 2 - Purchasing Cards",
+        "dataset": "pcards.db",
+        "question": "What is the total dollar value of returned transactions from January to March 2014? Enter a positive amount rounded to two decimal places.",
+        "answer": 157882.08,
+        "sql": "SELECT ROUND(-SUM(Amount), 2) AS TotalReturns2014Q1\nFROM pcards\nWHERE Year = 2014 AND Month BETWEEN 1 AND 3 AND Amount < 0;",
+        "source": "Analytics_mindset_case_studies_PCard.docx | Task 4, question 7 (positive magnitude)"
+    },
+    {
+        "id": "pcard-t5-01",
+        "module": "SQL Part 2 - Purchasing Cards",
+        "dataset": "pcards.db",
+        "question": "How many OSU cardholder name groups exceeded $50,000 in net spending during 2014? Group by FullName and include signed amounts (returns reduce spending).",
+        "answer": 127,
+        "sql": "SELECT COUNT(*) FROM (\n    SELECT FullName FROM pcards\n    WHERE AgencyNumber = 1000 AND Year = 2014\n    GROUP BY FullName\n    HAVING SUM(Amount) > 50000\n);",
+        "source": "Analytics_mindset_case_studies_PCard.docx | Task 5, control 1 (count adaptation)"
+    },
+    {
+        "id": "pcard-t5-02",
+        "module": "SQL Part 2 - Purchasing Cards",
+        "dataset": "pcards.db",
+        "question": "How many OSU cardholder-month combinations exceeded $10,000 in net spending during 2014? Group by FullName and Month, including signed amounts.",
+        "answer": 457,
+        "sql": "SELECT COUNT(*) FROM (\n    SELECT FullName, Month FROM pcards\n    WHERE AgencyNumber = 1000 AND Year = 2014\n    GROUP BY FullName, Month\n    HAVING SUM(Amount) > 10000\n);",
+        "source": "Analytics_mindset_case_studies_PCard.docx | Task 5, control 2 (count adaptation)"
+    },
+    {
+        "id": "pcard-t5-03",
+        "module": "SQL Part 2 - Purchasing Cards",
+        "dataset": "pcards.db",
+        "question": "How many OSU P-card transactions in 2014 exceeded the $5,000 single transaction limit?",
+        "answer": 33,
+        "sql": "SELECT COUNT(*) FROM pcards\nWHERE AgencyNumber = 1000 AND Year = 2014 AND Amount > 5000;",
+        "source": "Analytics_mindset_case_studies_PCard.docx | Task 5, control 3 (count adaptation)"
     }
 ]

@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ExamStudio | NYC Film Permits</title>
+<link rel="stylesheet" href="style.css">
+<style>
+[hidden] { display: none !important; }
+main { max-width: 1000px; }
+a { color: #93c5fd; }
+.film-panel { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: clamp(16px,4vw,30px); margin: 20px 0; }
+.film-meta { color: #cbd5e1; line-height: 1.65; }
+#film-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 24px; }
+#film-nav button { min-width: 42px; padding: 10px; background: #334155; }
+#film-nav button[aria-current="true"] { background: #2563eb; outline: 2px solid #93c5fd; }
+#film-nav button.solved { border: 2px solid #4ade80; }
+#film-progress { width: 100%; accent-color: #22c55e; }
+#film-feedback, #film-solution, #film-hint { margin: 16px 0; padding: 14px; border-radius: 8px; line-height: 1.6; overflow-wrap: anywhere; }
+#film-feedback:empty, #film-hint:empty { display: none; }
+#film-solution, #film-hint { background: #0f172a; border: 1px solid #475569; }
+#film-method { white-space: pre-wrap; overflow-wrap: anywhere; }
+.film-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.film-secondary { background: #334155; }
+.film-secondary:hover { background: #475569; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+</style>
+</head>
+<body>
+<header><h1>ExamStudio</h1><p>Excel Part 1 | NYC Film Permits</p></header>
+<main>
+<a href="index.html">&larr; Back to homepage</a> &nbsp; | &nbsp; <a href="excel-modules.html" style="color:#bfdbfe">All Excel modules</a>
+<p>
+    <a href="etl.html">
+        Excel Part 2 - ETL &rarr;
+    </a>
+</p>
+<section class="film-panel">
+<h2>PwC Excel Assignment</h2>
+<p class="film-meta">Open your original <strong>NYC_Film_Permits.xlsx</strong> in Excel. Work out each answer using formulas or pivot tables, then check it here. The original workbook is not uploaded or changed.</p>
+<p class="film-meta">Formula examples assume the original worksheet, headers in row 1 and data in rows 2–33503. If Excel uses semicolons or translated function names, adapt the formulas to your installation. Use a fresh helper column for each exercise.</p>
+<p id="film-status" role="status">Loading verified questions…</p>
+</section>
+<section id="film-practice" class="film-panel" hidden>
+<p id="film-counter"></p>
+<label for="film-progress" id="film-completion">Completed: 0</label>
+<progress id="film-progress" max="20" value="0"></progress>
+<nav id="film-nav" aria-label="Question selection"></nav>
+<h2 id="film-question"></h2>
+<p id="film-scope" class="film-meta"></p>
+<form id="film-form">
+<label for="film-answer" id="film-label">Your answer</label>
+<input id="film-answer" type="text" autocomplete="off" required>
+<button type="submit">Check my answer</button>
+</form>
+<div id="film-feedback" aria-live="polite"></div>
+<div class="film-actions">
+<button type="button" class="film-secondary" id="film-hint-button">Get a hint</button>
+<button type="button" class="film-secondary" id="film-reveal">Show worked method</button>
+</div>
+<p id="film-hint" aria-live="polite"></p>
+<section id="film-solution" hidden>
+<h3>Worked method</h3>
+<p id="film-correct-answer"></p>
+<pre id="film-method"></pre>
+<p id="film-explanation"></p>
+</section>
+<p id="film-source" class="film-meta"></p>
+<div class="film-actions">
+<button id="film-prev" type="button" class="film-secondary">Previous question</button>
+<button id="film-next" type="button">Next question</button>
+</div>
+</section>
+<section class="film-panel"><h3>What is being assessed?</h3><p class="film-meta">This module checks final answers and provides worked methods. It does not execute or inspect your Excel formulas. A correct answer is not proof of correct reasoning. Completion is tracked only during this page session.</p></section>
+</main>
+<footer><p>ExamStudio | Data Analytics in Accounting</p></footer>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+let bank = [], current = 0;
+const solved = new Set();
+const attempts = new Map();
+function isCorrect(raw, q) {
+  const value = raw.trim();
+  if (!value) return false;
+  if (q.kind === 'text') return value.toLowerCase() === String(q.answer).toLowerCase();
+  if (q.kind === 'date') return value.replace('T',' ').replace(/\s+/g,' ') === q.answer;
+  // Percent questions use percentage points: 7.84 or 7.84%, not 0.0784.
+  const normalized = (q.kind === 'percent' ? value.replace(/%$/, '').trim() : value).replace(',', '.');
+  if (!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(normalized)) return false;
+  return Math.abs(Number(normalized) - q.answer) < 1e-8;
+}
+function showMethod() {
+  const q = bank[current];
+  el('film-correct-answer').textContent = 'Verified answer: ' + q.answer + (q.kind === 'percent' ? '%' : '');
+  el('film-method').textContent = q.method;
+  el('film-explanation').textContent = q.explanation;
+  el('film-solution').hidden = false;
+}
+function navigation() {
+  el('film-nav').replaceChildren();
+  bank.forEach((q,i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = String(i+1);
+    b.setAttribute('aria-label', 'Question '+(i+1)+(solved.has(q.id)?', answered correctly':''));
+    if (i===current) b.setAttribute('aria-current','true');
+    if (solved.has(q.id)) b.classList.add('solved');
+    b.addEventListener('click',()=>display(i));
+    el('film-nav').append(b);
+  });
+  el('film-progress').max = bank.length;
+  el('film-progress').value = solved.size;
+  el('film-completion').textContent = `Answered correctly: ${solved.size} of ${bank.length}`;
+}
+function display(i) {
+  current = i;
+  const q = bank[i];
+  el('film-counter').textContent = `Question ${i+1} of ${bank.length}`;
+  el('film-question').textContent = q.question;
+  el('film-scope').textContent = i<9 ? 'Use the full original dataset.' : 'Use only Shooting Permit records.';
+  el('film-label').textContent = ({number:'Enter a number (no thousands separators)',percent:'Enter percentage points, e.g. 7.84 or 7.84%',text:'Enter your text answer',date:'Enter date/time as YYYY-MM-DD HH:MM'})[q.kind];
+  const input = el('film-answer');
+  input.value = attempts.get(q.id) || '';
+  input.inputMode = ['number','percent'].includes(q.kind)?'decimal':'text';
+  input.placeholder = ({number:'e.g. 1234',percent:'e.g. 7.84',text:'Enter text',date:'YYYY-MM-DD HH:MM'})[q.kind];
+  el('film-feedback').textContent = '';
+  el('film-feedback').className = '';
+  el('film-hint').textContent = '';
+  el('film-solution').hidden = true;
+  el('film-prev').disabled = i===0;
+  el('film-next').disabled = i===bank.length-1;
+  el('film-source').textContent = 'Source: '+q.source;
+  navigation();
+}
+el('film-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const q = bank[current], raw = el('film-answer').value;
+  if (!raw.trim()) return;
+  attempts.set(q.id,raw);
+  const pass = isCorrect(raw,q), feedback=el('film-feedback');
+  feedback.className = pass?'correct':'incorrect';
+  feedback.textContent = pass?'Correct! Your answer matches the verified result.':'Not quite. '+q.hint;
+  if (pass) { solved.add(q.id); showMethod(); }
+  navigation();
+});
+el('film-hint-button').addEventListener('click',()=>el('film-hint').textContent=bank[current].hint);
+el('film-reveal').addEventListener('click', showMethod);
+el('film-prev').addEventListener('click',()=>{if(current>0)display(current-1);});
+el('film-next').addEventListener('click',()=>{if(current<bank.length-1)display(current+1);});
+async function loadFilm() {
+  try {
+    const response = await fetch('film_questions.json',{cache:'no-store'});
+    if (!response.ok) throw new Error('HTTP '+response.status);
+    const data = await response.json();
+    if (!Array.isArray(data)||data.length!==20||data.some(q=>!q.id||!q.question||!['number','percent','text','date'].includes(q.kind))) throw new Error('Invalid Film Permits question bank');
+    bank=data;
+    el('film-status').textContent='20 verified Film Permits questions loaded.';
+    el('film-practice').hidden=false;
+    display(0);
+  } catch(error) {
+    el('film-status').textContent='Could not load film_questions.json. Check that the file is in the ExamStudio folder and open this page through your local server.';
+    console.error(error);
+  }
+}
+loadFilm();
+</script>
+</body>
+</html>

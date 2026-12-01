@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ExamStudio | Regression</title>
+<link rel="stylesheet" href="style.css">
+<style>
+[hidden] { display: none !important; }
+main { max-width: 1000px; }
+a { color: #93c5fd; }
+.regression-panel { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: clamp(16px,4vw,30px); margin: 20px 0; }
+.regression-meta { color: #cbd5e1; line-height: 1.65; }
+#regression-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 24px; }
+#regression-nav button { min-width: 42px; padding: 10px; background: #334155; }
+#regression-nav button[aria-current="true"] { background: #2563eb; outline: 2px solid #93c5fd; }
+#regression-nav button.solved { border: 2px solid #4ade80; }
+#regression-progress { width: 100%; accent-color: #22c55e; }
+#regression-feedback, #regression-solution, #regression-hint { margin: 16px 0; padding: 14px; border-radius: 8px; line-height: 1.6; overflow-wrap: anywhere; }
+#regression-feedback:empty, #regression-hint:empty { display: none; }
+#regression-solution, #regression-hint { background: #0f172a; border: 1px solid #475569; }
+#regression-method { white-space: pre-wrap; overflow-wrap: anywhere; }
+.regression-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.regression-secondary { background: #334155; }
+.regression-secondary:hover { background: #475569; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+</style>
+</head>
+<body>
+<header><h1>ExamStudio</h1><p>Excel Part 4 | Restaurant Regression</p></header>
+<main>
+<a href="index.html">&larr; Back to homepage</a> &nbsp; | &nbsp; <a href="excel-modules.html" style="color:#bfdbfe">All Excel modules</a> &nbsp; | &nbsp; <a href="payroll.html">Excel Part 3 – IntegrateCo Payroll</a>
+<section class="regression-panel">
+<h2>Restaurant Regression</h2>
+<p class="regression-meta">Use the original Restaurant/data.xlsm workbook. Do not enable macros for this exercise. Work in a separate Excel workbook. The original task is open-ended: the reference models here are one documented approach, not the only valid solution.</p>
+<details class="regression-meta"><summary>Prepare your daily regression table (required for worked methods)</summary>
+<p>Convert the original three data sheets to tables named Sales, Weather and Games. Use Power Query or formulas to group Sales by date, summing netTotal and netTotal_364 (rename the latter prior364). Create a table named Daily with one row per observed sales date, sorted ascending. Merge Weather by date to retrieve tmax. Merge Games by date to retrieve gameDay; use 0 for no game. Preserve all 312 observed dates. Do not fill missing sales dates with zero.</p>
+<p>In Daily add lag7: <code>=XLOOKUP([@date]-7,Daily[date],Daily[netTotal],"")</code>. Add interaction: <code>=[@prior364]*[@gameDay]</code>. Create a table LagFit from Daily retaining only rows with a numeric lag7 (304 rows). The reference forecast regresses netTotal on lag7 with an intercept; the temperature and game models each use one predictor, and the interaction model uses prior364, gameDay and interaction. Use full-precision regression coefficients before rounding the final answer.</p>
+<p>For regression p-values use Excel Data Analysis &gt; Regression (Analysis ToolPak), with the intercept included. Use ordinary least squares and classical standard errors. For the December holdout use target dates before 1 December for training and target dates from 7 December onwards for testing, using only actual lags known seven days before each target. This is not a prediction of the whole month at once.</p>
+</details>
+<p class="regression-meta">Formula examples use English Excel functions and comma separators. Enter numbers without thousands separators; decimals can use a dot or comma. Enter rounded values exactly as requested. The models are observational, not causal. Classical OLS intervals and p-values depend on model assumptions, including residual independence; daily sales may violate them.</p>
+<p id="regression-status" role="status">Loading practice questions…</p>
+</section>
+<section id="regression-practice" class="regression-panel" hidden>
+<label for="regression-case">Select case part</label><select id="regression-case" style="background:#0f172a;color:white;padding:10px;border:1px solid #64748b;border-radius:8px;max-width:100%"><option value="all">All parts</option><option value="etl">Part 1 – Prepare and merge data</option><option value="fc">Part 2 – Forecast and validate</option><option value="temp">Part 3 – Temperature</option><option value="game">Part 4 – Game days</option><option value="int">Part 5 – Interaction</option></select><p id="regression-counter"></p>
+<label for="regression-progress" id="regression-completion">Completed: 0</label>
+<progress id="regression-progress" max="35" value="0"></progress>
+<nav id="regression-nav" aria-label="Question selection"></nav>
+<h2 id="regression-question"></h2>
+<p id="regression-scope" class="regression-meta"></p>
+<form id="regression-form">
+<label for="regression-answer" id="regression-label">Your answer</label>
+<input id="regression-answer" type="text" autocomplete="off" required>
+<button type="submit">Check my answer</button>
+</form>
+<div id="regression-feedback" aria-live="polite"></div>
+<div class="regression-actions">
+<button type="button" class="regression-secondary" id="regression-hint-button">Get a hint</button>
+<button type="button" class="regression-secondary" id="regression-reveal">Show worked method</button>
+</div>
+<p id="regression-hint" aria-live="polite"></p>
+<section id="regression-solution" hidden>
+<h3>Worked method</h3>
+<p id="regression-correct-answer"></p>
+<pre id="regression-method"></pre>
+<p id="regression-explanation"></p>
+</section>
+<p id="regression-source" class="regression-meta"></p>
+<div class="regression-actions">
+<button id="regression-prev" type="button" class="regression-secondary">Previous question</button>
+<button id="regression-next" type="button">Next question</button>
+</div>
+</section>
+<section class="regression-panel"><h3>What is being assessed?</h3><p class="regression-meta">This module checks short answers and provides worked methods. It does not execute or inspect Excel formulas, grade the full ETL process, or assess your explanation to Bob automatically. Other regression specifications may be valid. A matching answer is not proof of correct reasoning. Completion is tracked only during this page session.</p></section>
+</main>
+<footer><p>ExamStudio | Data Analytics in Accounting</p></footer>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+let allQuestions = [], bank = [], current = 0;
+const solved = new Set();
+const attempts = new Map();
+function isCorrect(raw, q) {
+  const value = raw.trim();
+  if (!value) return false;
+  if (q.kind === 'text') return value.toLowerCase() === String(q.answer).toLowerCase();
+  if (q.kind === 'date') return value.replace('T',' ').replace(/\s+/g,' ') === q.answer;
+  // Percent questions use percentage points: 7.84 or 7.84%, not 0.0784.
+  const normalized = (q.kind === 'percent' ? value.replace(/%$/, '').trim() : value).replace(',', '.');
+  if (!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(normalized)) return false;
+  return Math.abs(Number(normalized) - q.answer) < 1e-8;
+}
+function showMethod() {
+  const q = bank[current];
+  el('regression-correct-answer').textContent = (q.verified ? 'Data-verified answer: ' : 'Model answer: ') + q.answer + (q.kind === 'percent' ? '%' : '');
+  el('regression-method').textContent = q.method;
+  el('regression-explanation').textContent = q.explanation;
+  el('regression-solution').hidden = false;
+}
+function navigation() {
+  el('regression-nav').replaceChildren();
+  bank.forEach((q,i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = String(i+1);
+    b.setAttribute('aria-label', 'Question '+(i+1)+(solved.has(q.id)?', answered correctly':''));
+    if (i===current) b.setAttribute('aria-current','true');
+    if (solved.has(q.id)) b.classList.add('solved');
+    b.addEventListener('click',()=>display(i));
+    el('regression-nav').append(b);
+  });
+  el('regression-progress').max = bank.length;
+  const completed = bank.filter(q=>solved.has(q.id)).length;
+  el('regression-progress').value = completed;
+  el('regression-completion').textContent = `Answered correctly: ${completed} of ${bank.length}`;
+}
+function display(i) {
+  current = i;
+  const q = bank[i];
+  el('regression-counter').textContent = `Question ${i+1} of ${bank.length}`;
+  el('regression-question').textContent = q.question;
+  el('regression-scope').textContent = q.module;
+  el('regression-label').textContent = ({number:'Enter a number (no thousands separators)',percent:'Enter percentage points, e.g. 7.84 or 7.84%',text:'Enter your text answer',date:'Enter date/time as YYYY-MM-DD HH:MM'})[q.kind];
+  const input = el('regression-answer');
+  input.value = attempts.get(q.id) || '';
+  input.inputMode = ['number','percent'].includes(q.kind)?'decimal':'text';
+  input.placeholder = ({number:'e.g. 1234',percent:'e.g. 7.84',text:'Enter text',date:'YYYY-MM-DD HH:MM'})[q.kind];
+  el('regression-feedback').textContent = '';
+  el('regression-feedback').className = '';
+  el('regression-hint').textContent = '';
+  el('regression-solution').hidden = true;
+  el('regression-prev').disabled = i===0;
+  el('regression-next').disabled = i===bank.length-1;
+  el('regression-source').textContent = 'Source: '+q.source;
+  navigation();
+}
+el('regression-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const q = bank[current], raw = el('regression-answer').value;
+  if (!raw.trim()) return;
+  attempts.set(q.id,raw);
+  const pass = isCorrect(raw,q), feedback=el('regression-feedback');
+  feedback.className = pass?'correct':'incorrect';
+  feedback.textContent = pass?'Correct! Your answer matches the expected result.':'Not quite. '+q.hint;
+  if (pass) { solved.add(q.id); showMethod(); }
+  navigation();
+});
+el('regression-hint-button').addEventListener('click',()=>el('regression-hint').textContent=bank[current].hint);
+el('regression-reveal').addEventListener('click', showMethod);
+el('regression-prev').addEventListener('click',()=>{if(current>0)display(current-1);});
+el('regression-next').addEventListener('click',()=>{if(current<bank.length-1)display(current+1);});
+async function loadRegression() {
+  try {
+    const response = await fetch('regression_questions.json',{cache:'no-store'});
+    if (!response.ok) throw new Error('HTTP '+response.status);
+    const data = await response.json();
+    if (!Array.isArray(data)||data.length!==35||data.some(q=>!q.id||!q.question||!['number','percent','text','date'].includes(q.kind))) throw new Error('Invalid Regression question bank');
+    allQuestions=data; bank=data;
+    el('regression-status').textContent='35 regression questions loaded (31 data-verified, 4 conceptual).';
+    el('regression-practice').hidden=false;
+    display(0);
+  } catch(error) {
+    el('regression-status').textContent='Could not load regression_questions.json. Check that the file is in the ExamStudio folder and open this page through your local server.';
+    console.error(error);
+  }
+}
+el('regression-case').addEventListener('change',()=>{const group=el('regression-case').value;bank=group==='all'?allQuestions:allQuestions.filter(q=>q.id.startsWith(group+'-'));if(bank.length)display(0);});
+loadRegression();
+</script>
+</body>
+</html>

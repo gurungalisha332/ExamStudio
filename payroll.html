@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ExamStudio | Payroll</title>
+<link rel="stylesheet" href="style.css">
+<style>
+[hidden] { display: none !important; }
+main { max-width: 1000px; }
+a { color: #93c5fd; }
+.payroll-panel { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: clamp(16px,4vw,30px); margin: 20px 0; }
+.payroll-meta { color: #cbd5e1; line-height: 1.65; }
+#payroll-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 24px; }
+#payroll-nav button { min-width: 42px; padding: 10px; background: #334155; }
+#payroll-nav button[aria-current="true"] { background: #2563eb; outline: 2px solid #93c5fd; }
+#payroll-nav button.solved { border: 2px solid #4ade80; }
+#payroll-progress { width: 100%; accent-color: #22c55e; }
+#payroll-feedback, #payroll-solution, #payroll-hint { margin: 16px 0; padding: 14px; border-radius: 8px; line-height: 1.6; overflow-wrap: anywhere; }
+#payroll-feedback:empty, #payroll-hint:empty { display: none; }
+#payroll-solution, #payroll-hint { background: #0f172a; border: 1px solid #475569; }
+#payroll-method { white-space: pre-wrap; overflow-wrap: anywhere; }
+.payroll-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.payroll-secondary { background: #334155; }
+.payroll-secondary:hover { background: #475569; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+</style>
+</head>
+<body>
+<header><h1>ExamStudio</h1><p>Excel Part 3 | IntegrateCo Payroll</p></header>
+<main>
+<a href="index.html">&larr; Back to homepage</a> &nbsp; | &nbsp; <a href="excel-modules.html" style="color:#bfdbfe">All Excel modules</a> &nbsp; | &nbsp; <a href="etl.html">Excel Part 2 – ETL</a>
+<p>
+    <a href="regression.html">
+        Excel Part 4 - Restaurant Regression &rarr;
+    </a>
+</p>
+<section class="payroll-panel">
+<h2>IntegrateCo Payroll</h2>
+<p class="payroll-meta">Use the original IntegrateCo Assignment CSVs and case instructions. Work in a separate Excel workbook. Import the payroll files as pipe-delimited tables Y2015 and Y2016, and the job codes as Codes. Preserve job codes as text. Add Gross, TotalHours and JobCode as described in the worked methods.</p>
+<p class="payroll-meta">Formula examples use English Excel functions and comma separators. Round at the end unless specified. Enter amounts without currency signs or thousands separators. Practice adaptations are not replacements for the full workbook exercises.</p>
+<p id="payroll-status" role="status">Loading practice questions…</p>
+</section>
+<section id="payroll-practice" class="payroll-panel" hidden>
+<label for="payroll-case">Select case part</label><select id="payroll-case" style="background:#0f172a;color:white;padding:10px;border:1px solid #64748b;border-radius:8px;max-width:100%"><option value="all">All parts</option><option value="p1">Part 1 – Understand the data</option><option value="p2">Part 2 – Transform and load</option><option value="p3">Part 3 – Compare payroll</option><option value="p4">Part 4 – Follow-up analysis</option></select><p id="payroll-counter"></p>
+<label for="payroll-progress" id="payroll-completion">Completed: 0</label>
+<progress id="payroll-progress" max="31" value="0"></progress>
+<nav id="payroll-nav" aria-label="Question selection"></nav>
+<h2 id="payroll-question"></h2>
+<p id="payroll-scope" class="payroll-meta"></p>
+<form id="payroll-form">
+<label for="payroll-answer" id="payroll-label">Your answer</label>
+<input id="payroll-answer" type="text" autocomplete="off" required>
+<button type="submit">Check my answer</button>
+</form>
+<div id="payroll-feedback" aria-live="polite"></div>
+<div class="payroll-actions">
+<button type="button" class="payroll-secondary" id="payroll-hint-button">Get a hint</button>
+<button type="button" class="payroll-secondary" id="payroll-reveal">Show worked method</button>
+</div>
+<p id="payroll-hint" aria-live="polite"></p>
+<section id="payroll-solution" hidden>
+<h3>Worked method</h3>
+<p id="payroll-correct-answer"></p>
+<pre id="payroll-method"></pre>
+<p id="payroll-explanation"></p>
+</section>
+<p id="payroll-source" class="payroll-meta"></p>
+<div class="payroll-actions">
+<button id="payroll-prev" type="button" class="payroll-secondary">Previous question</button>
+<button id="payroll-next" type="button">Next question</button>
+</div>
+</section>
+<section class="payroll-panel"><h3>What is being assessed?</h3><p class="payroll-meta">This module checks short answers and provides worked methods. The original case also requires full transformations, tables, retained formulas, a memo and interpretation; those are not automatically graded here. It does not execute or inspect your Excel formulas. A correct answer is not proof of correct reasoning. Completion is tracked only during this page session.</p></section>
+</main>
+<footer><p>ExamStudio | Data Analytics in Accounting</p></footer>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+let allQuestions = [], bank = [], current = 0;
+const solved = new Set();
+const attempts = new Map();
+function isCorrect(raw, q) {
+  const value = raw.trim();
+  if (!value) return false;
+  if (q.kind === 'text') return value.toLowerCase() === String(q.answer).toLowerCase() || (q.id === 'p2-04' && value === '|');
+  if (q.kind === 'date') return value.replace('T',' ').replace(/\s+/g,' ') === q.answer;
+  // Percent questions use percentage points: 7.84 or 7.84%, not 0.0784.
+  const normalized = (q.kind === 'percent' ? value.replace(/%$/, '').trim() : value).replace(',', '.');
+  if (!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(normalized)) return false;
+  return Math.abs(Number(normalized) - q.answer) < 1e-8;
+}
+function showMethod() {
+  const q = bank[current];
+  el('payroll-correct-answer').textContent = (q.verified ? 'Data-verified answer: ' : 'Model answer: ') + q.answer + (q.kind === 'percent' ? '%' : '');
+  el('payroll-method').textContent = q.method;
+  el('payroll-explanation').textContent = q.explanation;
+  el('payroll-solution').hidden = false;
+}
+function navigation() {
+  el('payroll-nav').replaceChildren();
+  bank.forEach((q,i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = String(i+1);
+    b.setAttribute('aria-label', 'Question '+(i+1)+(solved.has(q.id)?', answered correctly':''));
+    if (i===current) b.setAttribute('aria-current','true');
+    if (solved.has(q.id)) b.classList.add('solved');
+    b.addEventListener('click',()=>display(i));
+    el('payroll-nav').append(b);
+  });
+  el('payroll-progress').max = bank.length;
+  const completed = bank.filter(q=>solved.has(q.id)).length;
+  el('payroll-progress').value = completed;
+  el('payroll-completion').textContent = `Answered correctly: ${completed} of ${bank.length}`;
+}
+function display(i) {
+  current = i;
+  const q = bank[i];
+  el('payroll-counter').textContent = `Question ${i+1} of ${bank.length}`;
+  el('payroll-question').textContent = q.question;
+  el('payroll-scope').textContent = q.module;
+  el('payroll-label').textContent = ({number:'Enter a number (no thousands separators)',percent:'Enter percentage points, e.g. 7.84 or 7.84%',text:'Enter your text answer',date:'Enter date/time as YYYY-MM-DD HH:MM'})[q.kind];
+  const input = el('payroll-answer');
+  input.value = attempts.get(q.id) || '';
+  input.inputMode = ['number','percent'].includes(q.kind)?'decimal':'text';
+  input.placeholder = ({number:'e.g. 1234',percent:'e.g. 7.84',text:'Enter text',date:'YYYY-MM-DD HH:MM'})[q.kind];
+  el('payroll-feedback').textContent = '';
+  el('payroll-feedback').className = '';
+  el('payroll-hint').textContent = '';
+  el('payroll-solution').hidden = true;
+  el('payroll-prev').disabled = i===0;
+  el('payroll-next').disabled = i===bank.length-1;
+  el('payroll-source').textContent = 'Source: '+q.source;
+  navigation();
+}
+el('payroll-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const q = bank[current], raw = el('payroll-answer').value;
+  if (!raw.trim()) return;
+  attempts.set(q.id,raw);
+  const pass = isCorrect(raw,q), feedback=el('payroll-feedback');
+  feedback.className = pass?'correct':'incorrect';
+  feedback.textContent = pass?'Correct! Your answer matches the expected result.':'Not quite. '+q.hint;
+  if (pass) { solved.add(q.id); showMethod(); }
+  navigation();
+});
+el('payroll-hint-button').addEventListener('click',()=>el('payroll-hint').textContent=bank[current].hint);
+el('payroll-reveal').addEventListener('click', showMethod);
+el('payroll-prev').addEventListener('click',()=>{if(current>0)display(current-1);});
+el('payroll-next').addEventListener('click',()=>{if(current<bank.length-1)display(current+1);});
+async function loadPayroll() {
+  try {
+    const response = await fetch('payroll_questions.json',{cache:'no-store'});
+    if (!response.ok) throw new Error('HTTP '+response.status);
+    const data = await response.json();
+    if (!Array.isArray(data)||data.length!==31||data.some(q=>!q.id||!q.question||!['number','percent','text','date'].includes(q.kind))) throw new Error('Invalid Payroll question bank');
+    allQuestions=data; bank=data;
+    el('payroll-status').textContent='31 payroll questions loaded (26 data-verified, 5 conceptual).';
+    el('payroll-practice').hidden=false;
+    display(0);
+  } catch(error) {
+    el('payroll-status').textContent='Could not load payroll_questions.json. Check that the file is in the ExamStudio folder and open this page through your local server.';
+    console.error(error);
+  }
+}
+el('payroll-case').addEventListener('change',()=>{const group=el('payroll-case').value;bank=group==='all'?allQuestions:allQuestions.filter(q=>q.id.startsWith(group+'-'));if(bank.length)display(0);});
+loadPayroll();
+</script>
+</body>
+</html>

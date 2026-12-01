@@ -1,0 +1,202 @@
+[
+  {
+    "id": "film-01",
+    "question": "How many records does the table have?",
+    "kind": "number",
+    "answer": 33502,
+    "method": "=COUNTA(A2:A33503)",
+    "explanation": "Count populated EventID cells; exclude the header.",
+    "hint": "Do not count the header row.",
+    "source": "Assignment_01_Excel-SQL.xlsx / Excel Questions / Q1; solutions.xlsx"
+  },
+  {
+    "id": "film-02",
+    "question": "How many columns does the table have?",
+    "kind": "number",
+    "answer": 14,
+    "method": "=COLUMNS(A1:N1)",
+    "explanation": "Count the original columns, not any helper columns you add.",
+    "hint": "Use the original A:N range.",
+    "source": "Assignment_01_Excel-SQL.xlsx / Excel Questions / Q2; solutions.xlsx"
+  },
+  {
+    "id": "film-03",
+    "question": "How many records have a missing value for zip code?",
+    "kind": "number",
+    "answer": 11,
+    "method": "=COUNTIF(N2:N33503,\"N/A\")+COUNTBLANK(N2:N33503)",
+    "explanation": "Missing ZIP codes are represented by the text N/A in this file.",
+    "hint": "COUNTBLANK alone does not count text N/A.",
+    "source": "Assignment_01_Excel-SQL.xlsx / Excel Questions / Q3; solutions.xlsx"
+  },
+  {
+    "id": "film-04",
+    "question": "How many records have an invalid value for zip code? Exclude missing values.",
+    "kind": "number",
+    "answer": 2,
+    "method": "=SUMPRODUCT(--(N2:N33503<>\"N/A\"),--(N2:N33503<>\"\"),--(LEN(N2:N33503)<>5))",
+    "explanation": "For this dataset, both nonmissing invalid values are 83. The length check works on this file; a general ZIP validator must also check digits and any accepted ZIP+4 format.",
+    "hint": "Do not combine the 11 missing values with the 2 invalid values.",
+    "source": "Assignment_01_Excel-SQL.xlsx / Excel Questions / Q4; solutions.xlsx"
+  },
+  {
+    "id": "film-05",
+    "question": "Which column has the same value for each record? Provide the exact column name.",
+    "kind": "text",
+    "answer": "EventAgency",
+    "method": "Create a PivotTable for each candidate column, with that field in Rows and Count of EventID in Values.",
+    "explanation": "EventAgency has just one distinct value across all records.",
+    "hint": "Check whether all records have the same value, not just most of them.",
+    "source": "Assignment_01_Excel-SQL.xlsx / Excel Questions / Q5; solutions.xlsx"
+  },
+  {
+    "id": "film-06",
+    "question": "What is the oldest EnteredOn value? Enter YYYY-MM-DD HH:MM.",
+    "kind": "date",
+    "answer": "2011-12-07 16:38",
+    "method": "=MIN(E2:E33503)",
+    "explanation": "Format the result as yyyy-mm-dd hh:mm. Excel stores dates and times as serial numbers.",
+    "hint": "Use EnteredOn, not StartDateTime.",
+    "source": "Assignment_01_Excel-SQL.xlsx / Excel Questions / Q6; solutions.xlsx"
+  },
+  {
+    "id": "film-07",
+    "question": "What is the newest EnteredOn value? Enter YYYY-MM-DD HH:MM.",
+    "kind": "date",
+    "answer": "2018-02-09 12:46",
+    "method": "=MAX(E2:E33503)",
+    "explanation": "Format the result as yyyy-mm-dd hh:mm.",
+    "hint": "Use MAX rather than MIN.",
+    "source": "Assignment_01_Excel-SQL.xlsx / Excel Questions / Q7; solutions.xlsx"
+  },
+  {
+    "id": "film-08",
+    "question": "How many different event types are there?",
+    "kind": "number",
+    "answer": 4,
+    "method": "=ROWS(UNIQUE(B2:B33503))",
+    "explanation": "Alternatively, use EventType in PivotTable Rows and count the four categories.",
+    "hint": "Count distinct event types, not event records.",
+    "source": "Assignment_01_Excel-SQL.xlsx / Excel Questions / Q8; solutions.xlsx"
+  },
+  {
+    "id": "film-09",
+    "question": "What is the most common event type? For questions 10–20, use only Shooting Permit records.",
+    "kind": "text",
+    "answer": "Shooting Permit",
+    "method": "PivotTable: EventType in Rows; Count of EventID in Values; sort descending.",
+    "explanation": "The largest group contains 28,680 records.",
+    "hint": "Compare counts across event types.",
+    "source": "Assignment_01_Excel-SQL.xlsx / Excel Questions / Q9; solutions.xlsx"
+  },
+  {
+    "id": "film-10",
+    "question": "What is the most common category of shooting permit?",
+    "kind": "text",
+    "answer": "Television",
+    "method": "PivotTable: EventType filter = Shooting Permit; Category in Rows; Count of EventID in Values; sort descending.",
+    "explanation": "Television has 16,731 shooting permit records.",
+    "hint": "Use Category, not SubCategoryName.",
+    "source": "Assignment_01_Excel-SQL.xlsx / Excel Questions / Q10; solutions.xlsx"
+  },
+  {
+    "id": "film-11",
+    "question": "How many shooting permits have been granted for student films?",
+    "kind": "number",
+    "answer": 193,
+    "method": "=COUNTIFS(B2:B33503,\"Shooting Permit\",L2:L33503,\"Student Film\")",
+    "explanation": "Apply both conditions to the full data.",
+    "hint": "Make sure the event type filter is applied.",
+    "source": "Assignment_01_Excel-SQL.xlsx / Excel Questions / Q11; solutions.xlsx"
+  },
+  {
+    "id": "film-12",
+    "question": "What percentage of shooting permits required approval by more than one Community Board? Round to two decimal places.",
+    "kind": "percent",
+    "answer": 7.84,
+    "method": "=COUNTIFS(B2:B33503,\"Shooting Permit\",I2:I33503,\"*,*\")/COUNTIF(B2:B33503,\"Shooting Permit\")",
+    "explanation": "Format as Percentage with two decimal places. The comma indicates multiple boards in this file.",
+    "hint": "Divide by shooting permits only, not all event records.",
+    "source": "Assignment_01_Excel-SQL.xlsx / Excel Questions / Q12; solutions.xlsx"
+  },
+  {
+    "id": "film-13",
+    "question": "In what year did shoots in Brooklyn FIRST outnumber shoots in Manhattan? Use StartDateTime.",
+    "kind": "number",
+    "answer": 2017,
+    "method": "Helper O2: =YEAR(C2). Fill down. PivotTable: year in Rows, Borough in Columns, Count of EventID in Values, EventType filter = Shooting Permit.",
+    "explanation": "Compare Brooklyn and Manhattan by year. The first is 2017; 2018 also qualifies but is a partial year.",
+    "hint": "Compare each year separately and select the first qualifying year.",
+    "source": "Assignment_01_Excel-SQL.xlsx / Excel Questions / Q13; solutions.xlsx"
+  },
+  {
+    "id": "film-14",
+    "question": "What percentage of Manhattan shooting permits take place on or near Broadway? Use ParkingHeld containing Broadway, rounded to the nearest percent.",
+    "kind": "percent",
+    "answer": 20,
+    "method": "=COUNTIFS(B2:B33503,\"Shooting Permit\",H2:H33503,\"Manhattan\",G2:G33503,\"*Broadway*\")/COUNTIFS(B2:B33503,\"Shooting Permit\",H2:H33503,\"Manhattan\")",
+    "explanation": "Format as a percentage with zero decimals. This text-match proxy gives 2,356 out of 11,732 Manhattan shoots; it is not a geographic distance measure.",
+    "hint": "Use Manhattan shooting permits as the denominator, and search within the parking text.",
+    "source": "Assignment_01_Excel-SQL.xlsx / Excel Questions / Q14; solutions.xlsx"
+  },
+  {
+    "id": "film-15",
+    "question": "How many shooting permit applications since 2013 have been submitted from a foreign country? Use EnteredOn from 1 January 2013.",
+    "kind": "number",
+    "answer": 7,
+    "method": "=COUNTIFS(B2:B33503,\"Shooting Permit\",E2:E33503,\">=\"&DATE(2013,1,1),M2:M33503,\"<>United States of America\")",
+    "explanation": "Filter by the application entry date and country.",
+    "hint": "Use EnteredOn, not StartDateTime, and exclude the USA.",
+    "source": "Assignment_01_Excel-SQL.xlsx / Excel Questions / Q15; solutions.xlsx"
+  },
+  {
+    "id": "film-16",
+    "question": "What is the average duration of a shooting permit in hours, rounded to the nearest half hour?",
+    "kind": "number",
+    "answer": 17.0,
+    "method": "Helper O2: =(D2-C2)*24. Fill down. Then =MROUND(AVERAGEIF(B2:B33503,\"Shooting Permit\",O2:O33503),0.5)",
+    "explanation": "Excel date differences are in days; multiply by 24 for hours.",
+    "hint": "Calculate each duration before averaging and round to the nearest half hour.",
+    "source": "Assignment_01_Excel-SQL.xlsx / Excel Questions / Q16; solutions.xlsx"
+  },
+  {
+    "id": "film-17",
+    "question": "What was the duration of the shortest shoot in minutes?",
+    "kind": "number",
+    "answer": 1,
+    "method": "Helper O2: =(D2-C2)*1440. Fill down. Then =ROUND(MINIFS(O2:O33503,B2:B33503,\"Shooting Permit\"),0)",
+    "explanation": "Multiply Excel day differences by 1,440 to convert them into minutes.",
+    "hint": "Check the units and restrict to shooting permits.",
+    "source": "Assignment_01_Excel-SQL.xlsx / Excel Questions / Q17; solutions.xlsx"
+  },
+  {
+    "id": "film-18",
+    "question": "What is the average lead time in days between entering the permit and starting a shooting permit? Round to the nearest day.",
+    "kind": "number",
+    "answer": 5,
+    "method": "Helper O2: =C2-E2. Fill down. Then =ROUND(AVERAGEIF(B2:B33503,\"Shooting Permit\",O2:O33503),0)",
+    "explanation": "Excel date differences are already measured in days.",
+    "hint": "Subtract EnteredOn from StartDateTime, not EndDateTime.",
+    "source": "Assignment_01_Excel-SQL.xlsx / Excel Questions / Q18; solutions.xlsx"
+  },
+  {
+    "id": "film-19",
+    "question": "What is the most common day of the week for a shooting permit to start? Provide the full name of the day.",
+    "kind": "text",
+    "answer": "Thursday",
+    "method": "Helper O2: =WEEKDAY(C2,2). Fill down. PivotTable: helper in Rows, Count of EventID in Values, EventType filter = Shooting Permit.",
+    "explanation": "Monday = 1, Thursday = 4. Thursday has 5,596 starts.",
+    "hint": "Count by day of week, not calendar date.",
+    "source": "Assignment_01_Excel-SQL.xlsx / Excel Questions / Q19; solutions.xlsx"
+  },
+  {
+    "id": "film-20",
+    "question": "What percentage of shooting permits include a Friday in the start-to-end calendar date range (both dates inclusive)? Round to two decimal places.",
+    "kind": "percent",
+    "answer": 23.65,
+    "method": "Helper O2: =--(INT(C2)+MOD(5-WEEKDAY(INT(C2),2),7)<=INT(D2)). Fill down. Then =AVERAGEIF(B2:B33503,\"Shooting Permit\",O2:O33503)",
+    "explanation": "Matches the supplied answer using inclusive calendar dates: 6,783 records. Requiring positive elapsed time on Friday instead gives 23.2% (6,653 records). This distinction matters for permits ending at midnight.",
+    "hint": "Check all dates spanned by the permit, not only the start weekday.",
+    "source": "Assignment_01_Excel-SQL.xlsx / Excel Questions / Q20; solutions.xlsx"
+  }
+]

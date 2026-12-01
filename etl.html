@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ExamStudio | ETL</title>
+<link rel="stylesheet" href="style.css">
+<style>
+[hidden] { display: none !important; }
+main { max-width: 1000px; }
+a { color: #93c5fd; }
+.etl-panel { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: clamp(16px,4vw,30px); margin: 20px 0; }
+.etl-meta { color: #cbd5e1; line-height: 1.65; }
+#etl-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 24px; }
+#etl-nav button { min-width: 42px; padding: 10px; background: #334155; }
+#etl-nav button[aria-current="true"] { background: #2563eb; outline: 2px solid #93c5fd; }
+#etl-nav button.solved { border: 2px solid #4ade80; }
+#etl-progress { width: 100%; accent-color: #22c55e; }
+#etl-feedback, #etl-solution, #etl-hint { margin: 16px 0; padding: 14px; border-radius: 8px; line-height: 1.6; overflow-wrap: anywhere; }
+#etl-feedback:empty, #etl-hint:empty { display: none; }
+#etl-solution, #etl-hint { background: #0f172a; border: 1px solid #475569; }
+#etl-method { white-space: pre-wrap; overflow-wrap: anywhere; }
+.etl-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.etl-secondary { background: #334155; }
+.etl-secondary:hover { background: #475569; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+</style>
+</head>
+<body>
+<header><h1>ExamStudio</h1><p>Excel Part 2 | ETL</p></header>
+<main>
+<a href="index.html">&larr; Back to homepage</a> &nbsp; | &nbsp; <a href="excel-modules.html" style="color:#bfdbfe">All Excel modules</a> &nbsp; | &nbsp; <a href="excel.html">Excel Part 1 – Film Permits</a>
+<p>
+    <a href="payroll.html">
+        Excel Part 3 - IntegrateCo Payroll &rarr;
+    </a>
+</p>
+<section class="etl-panel">
+<h2>Extract, Transform and Load</h2>
+<p class="etl-meta">Use the original ETL Assignment data folder and the case instructions. Work in a separate copy of the workbook. Choose a case below and check your results here.</p>
+<p class="etl-meta">Formula examples use English Excel functions and comma separators. Adapt to your installation. Case 2 and 3 formulas refer to the first solution data row, A3. Some functions require modern Excel. The questions are practice adaptations of the original tasks, not replacements for the full workbook exercises.</p>
+<p id="etl-status" role="status">Loading practice questions…</p>
+</section>
+<section id="etl-practice" class="etl-panel" hidden>
+<label for="etl-case">Select ETL case</label><select id="etl-case" style="background:#0f172a;color:white;padding:10px;border:1px solid #64748b;border-radius:8px;max-width:100%"><option value="all">All cases</option><option value="o">ETL overview</option><option value="c1">Case 1 – Data problems</option><option value="c2">Case 2 – Text extraction</option><option value="c3">Case 3 – Advanced extraction</option><option value="c4">Case 4 – Joining data</option></select><p id="etl-counter"></p>
+<label for="etl-progress" id="etl-completion">Completed: 0</label>
+<progress id="etl-progress" max="34" value="0"></progress>
+<nav id="etl-nav" aria-label="Question selection"></nav>
+<h2 id="etl-question"></h2>
+<p id="etl-scope" class="etl-meta"></p>
+<form id="etl-form">
+<label for="etl-answer" id="etl-label">Your answer</label>
+<input id="etl-answer" type="text" autocomplete="off" required>
+<button type="submit">Check my answer</button>
+</form>
+<div id="etl-feedback" aria-live="polite"></div>
+<div class="etl-actions">
+<button type="button" class="etl-secondary" id="etl-hint-button">Get a hint</button>
+<button type="button" class="etl-secondary" id="etl-reveal">Show worked method</button>
+</div>
+<p id="etl-hint" aria-live="polite"></p>
+<section id="etl-solution" hidden>
+<h3>Worked method</h3>
+<p id="etl-correct-answer"></p>
+<pre id="etl-method"></pre>
+<p id="etl-explanation"></p>
+</section>
+<p id="etl-source" class="etl-meta"></p>
+<div class="etl-actions">
+<button id="etl-prev" type="button" class="etl-secondary">Previous question</button>
+<button id="etl-next" type="button">Next question</button>
+</div>
+</section>
+<section class="etl-panel"><h3>What is being assessed?</h3><p class="etl-meta">This module checks short answers and provides worked methods. The original cases also require full transformations, formula retention, Flash Fill and documented procedures; those are not automatically graded here. It does not execute or inspect your Excel formulas. A correct answer is not proof of correct reasoning. Completion is tracked only during this page session.</p></section>
+</main>
+<footer><p>ExamStudio | Data Analytics in Accounting</p></footer>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+let allQuestions = [], bank = [], current = 0;
+const solved = new Set();
+const attempts = new Map();
+function isCorrect(raw, q) {
+  const value = raw.trim();
+  if (!value) return false;
+  if (q.kind === 'text') return value.toLowerCase() === String(q.answer).toLowerCase();
+  if (q.kind === 'date') return value.replace('T',' ').replace(/\s+/g,' ') === q.answer;
+  // Percent questions use percentage points: 7.84 or 7.84%, not 0.0784.
+  const normalized = (q.kind === 'percent' ? value.replace(/%$/, '').trim() : value).replace(',', '.');
+  if (!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(normalized)) return false;
+  return Math.abs(Number(normalized) - q.answer) < 1e-8;
+}
+function showMethod() {
+  const q = bank[current];
+  el('etl-correct-answer').textContent = (q.verified ? 'Data-verified answer: ' : 'Model answer: ') + q.answer + (q.kind === 'percent' ? '%' : '');
+  el('etl-method').textContent = q.method;
+  el('etl-explanation').textContent = q.explanation;
+  el('etl-solution').hidden = false;
+}
+function navigation() {
+  el('etl-nav').replaceChildren();
+  bank.forEach((q,i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = String(i+1);
+    b.setAttribute('aria-label', 'Question '+(i+1)+(solved.has(q.id)?', answered correctly':''));
+    if (i===current) b.setAttribute('aria-current','true');
+    if (solved.has(q.id)) b.classList.add('solved');
+    b.addEventListener('click',()=>display(i));
+    el('etl-nav').append(b);
+  });
+  el('etl-progress').max = bank.length;
+  const completed = bank.filter(q=>solved.has(q.id)).length;
+  el('etl-progress').value = completed;
+  el('etl-completion').textContent = `Answered correctly: ${completed} of ${bank.length}`;
+}
+function display(i) {
+  current = i;
+  const q = bank[i];
+  el('etl-counter').textContent = `Question ${i+1} of ${bank.length}`;
+  el('etl-question').textContent = q.question;
+  el('etl-scope').textContent = q.module;
+  el('etl-label').textContent = ({number:'Enter a number (no thousands separators)',percent:'Enter percentage points, e.g. 7.84 or 7.84%',text:'Enter your text answer',date:'Enter date/time as YYYY-MM-DD HH:MM'})[q.kind];
+  const input = el('etl-answer');
+  input.value = attempts.get(q.id) || '';
+  input.inputMode = ['number','percent'].includes(q.kind)?'decimal':'text';
+  input.placeholder = ({number:'e.g. 1234',percent:'e.g. 7.84',text:'Enter text',date:'YYYY-MM-DD HH:MM'})[q.kind];
+  el('etl-feedback').textContent = '';
+  el('etl-feedback').className = '';
+  el('etl-hint').textContent = '';
+  el('etl-solution').hidden = true;
+  el('etl-prev').disabled = i===0;
+  el('etl-next').disabled = i===bank.length-1;
+  el('etl-source').textContent = 'Source: '+q.source;
+  navigation();
+}
+el('etl-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const q = bank[current], raw = el('etl-answer').value;
+  if (!raw.trim()) return;
+  attempts.set(q.id,raw);
+  const pass = isCorrect(raw,q), feedback=el('etl-feedback');
+  feedback.className = pass?'correct':'incorrect';
+  feedback.textContent = pass?'Correct! Your answer matches the expected result.':'Not quite. '+q.hint;
+  if (pass) { solved.add(q.id); showMethod(); }
+  navigation();
+});
+el('etl-hint-button').addEventListener('click',()=>el('etl-hint').textContent=bank[current].hint);
+el('etl-reveal').addEventListener('click', showMethod);
+el('etl-prev').addEventListener('click',()=>{if(current>0)display(current-1);});
+el('etl-next').addEventListener('click',()=>{if(current<bank.length-1)display(current+1);});
+async function loadETL() {
+  try {
+    const response = await fetch('etl_questions.json',{cache:'no-store'});
+    if (!response.ok) throw new Error('HTTP '+response.status);
+    const data = await response.json();
+    if (!Array.isArray(data)||data.length!==34||data.some(q=>!q.id||!q.question||!['number','percent','text','date'].includes(q.kind))) throw new Error('Invalid ETL question bank');
+    allQuestions=data; bank=data;
+    el('etl-status').textContent='34 ETL questions loaded (28 data-verified, 6 conceptual).';
+    el('etl-practice').hidden=false;
+    display(0);
+  } catch(error) {
+    el('etl-status').textContent='Could not load etl_questions.json. Check that the file is in the ExamStudio folder and open this page through your local server.';
+    console.error(error);
+  }
+}
+el('etl-case').addEventListener('change',()=>{const group=el('etl-case').value;bank=group==='all'?allQuestions:allQuestions.filter(q=>q.id.startsWith(group+'-'));if(bank.length)display(0);});
+loadETL();
+</script>
+</body>
+</html>

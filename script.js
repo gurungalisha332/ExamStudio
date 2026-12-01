@@ -14,7 +14,7 @@ async function loadQuestions() {
         return;
     }
 
-    const response = await fetch("questions.json");
+    const response = await fetch("questions.json", { cache: "no-store" });
 
     if (!response.ok) {
         throw new Error("Could not load questions.json");
@@ -109,6 +109,9 @@ function displayQuestion() {
 
     const question = questions[currentQuestion];
 
+document.getElementById("dataset-name").textContent =
+    "Dataset: " +
+    (question.dataset || "Chinook_Sqlite.sqlite");
     document.getElementById("module-name")
         .textContent = question.module;
 

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Excel Practice | ExamStudio</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .module-hub { max-width:1100px; margin:auto; padding:24px clamp(16px,4vw,36px) 40px; }
+    .module-hub a { color:#bfdbfe; }
+    .hub-nav { margin:0 0 22px; }
+    .hub-intro h2 { font-size:clamp(28px,4vw,38px); margin:0 0 8px; }
+    .hub-intro p { color:#cbd5e1; line-height:1.55; margin:0; }
+    .hub-stats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:24px 0; }
+    .hub-stat { background:#1e293b; border:1px solid #334155; border-radius:12px; padding:18px; }
+    .hub-stat strong { display:block; font-size:30px; margin-bottom:5px; }
+    .hub-stat span { color:#cbd5e1; }
+    .hub-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
+    .hub-card { display:flex; flex-direction:column; gap:10px; background:#1e293b; border:1px solid #334155; border-radius:12px; padding:24px; min-width:0; }
+    .hub-card h3 { margin:0; font-size:23px; line-height:1.25; }
+    .hub-card p { color:#cbd5e1; margin:0; line-height:1.6; }
+    .hub-kicker { font-size:12px; font-weight:bold; letter-spacing:.12em; color:var(--accent); }
+    .hub-count { font-weight:bold; color:#e2e8f0; }
+    .hub-card .hub-action { display:block; margin-top:auto; padding:12px 16px; background:#2563eb; color:#fff; text-align:center; text-decoration:none; border-radius:8px; font-weight:bold; }
+    .hub-card .hub-action:hover { background:#1d4ed8; }
+    .module-hub a:focus-visible { outline:3px solid #93c5fd; outline-offset:4px; }
+    .hub-note { margin:24px 0 0; color:#cbd5e1; line-height:1.6; }
+    @media(max-width:640px) { .hub-grid { grid-template-columns:1fr; } .hub-card { padding:20px; } }
+  </style>
+</head>
+<body>
+  <header><h1>ExamStudio</h1><p>Data Analytics in Accounting</p></header>
+  <main class="module-hub">
+    <nav class="hub-nav" aria-label="Main navigation"><a href="index.html">&larr; Back to homepage</a></nav>
+    <section class="hub-intro" aria-labelledby="hub-title">
+      <h2 id="hub-title">Excel Practice</h2>
+      <p>Choose a course module and develop your analytical skills using the original teaching materials.</p>
+      <div class="hub-stats">
+        <div class="hub-stat"><strong>4</strong><span>Course modules</span></div>
+        <div class="hub-stat"><strong>120</strong><span>Practice questions</span></div>
+      </div>
+    </section>
+    <section class="hub-grid" aria-label="Excel course modules">
+      <article class="hub-card" style="--accent:#93c5fd">
+        <span class="hub-kicker">PART 1</span><h3>NYC Film Permits</h3>
+        <span class="hub-count">20 questions</span><p>Data quality, missing values, filtering, pivot tables and date calculations.</p>
+        <a class="hub-action" href="excel.html" aria-label="Start practice: NYC Film Permits">Start practice &rarr;</a>
+      </article>
+      <article class="hub-card" style="--accent:#fbbf24">
+        <span class="hub-kicker">PART 2</span><h3>ETL</h3>
+        <span class="hub-count">34 questions</span><p>Extract, transform and load data; clean records, extract identifiers and join tables.</p>
+        <a class="hub-action" href="etl.html" aria-label="Start practice: ETL">Start practice &rarr;</a>
+      </article>
+      <article class="hub-card" style="--accent:#f9a8d4">
+        <span class="hub-kicker">PART 3</span><h3>IntegrateCo Payroll</h3>
+        <span class="hub-count">31 questions</span><p>Reconcile payroll, compare accounting systems and investigate internal control exceptions.</p>
+        <a class="hub-action" href="payroll.html" aria-label="Start practice: IntegrateCo Payroll">Start practice &rarr;</a>
+      </article>
+      <article class="hub-card" style="--accent:#5eead4">
+        <span class="hub-kicker">PART 4</span><h3>Restaurant Regression</h3>
+        <span class="hub-count">35 questions</span><p>Prepare data, forecast sales, interpret regression results and assess uncertainty.</p>
+        <a class="hub-action" href="regression.html" aria-label="Start practice: Restaurant Regression">Start practice &rarr;</a>
+      </article>
+    </section>
+    <p class="hub-note">Use your original course datasets in Excel. The practice pages provide hints and worked methods to help you check your understanding; they do not automatically grade your Excel workbook.</p>
+  </main>
+  <footer><p>ExamStudio | Data Analytics in Accounting</p></footer>
+</body>
+</html>

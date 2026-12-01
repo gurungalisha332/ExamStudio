@@ -26,7 +26,7 @@
             <article class="card">
                 <h2>📊 Excel Practice</h2>
                 <p>Explore four Excel course modules.</p>
-                <button onclick="startPractice('Excel Practice')">
+                <button onclick="window.location.href='excel-modules.html'">
                     Start practice
                 </button>
             </article>
@@ -84,7 +84,7 @@
 
     <p id="question-text"></p>
 
-    <p class="dataset">
+    <p id="dataset-name" class="dataset">
         Dataset: Chinook_Sqlite.sqlite
     </p>
 
@@ -99,7 +99,7 @@
             id="student-answer"
             placeholder="Enter your answer"
             min="0"
-            step="1"
+            step="any"
             required
         >
 
